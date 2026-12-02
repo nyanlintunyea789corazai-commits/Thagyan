@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thingyan Village · သင်္ကြန် စတုဒိသာ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="my">
+<canvas id="game" aria-label="Satuditha village map"></canvas>
+
+<div class="hud" aria-live="polite">
+  <div class="panel row" style="gap:12px">
+    <span class="row" style="gap:5px"><span class="lbl" data-my="အချိန်" data-en="Time"></span><span class="num" id="hTime"></span></span>
+    <span class="row" style="gap:5px"><span class="lbl" data-my="ကုသိုလ်" data-en="Merit"></span><span class="num" id="hMerit"></span></span>
+  </div>
+  <div class="panel row" style="gap:12px">
+    <span class="row" style="gap:5px"><span class="lbl" data-my="အလှူငွေ" data-en="Feast fund"></span><span class="num" id="hMoney"></span></span>
+    <span class="row" style="gap:5px"><span class="lbl" data-my="မုန့်ဖိုး" data-en="Pocket"></span><span class="num" id="hPocket"></span></span>
+  </div>
+  <div class="panel row" style="gap:10px">
+    <span class="row" style="gap:5px"><span class="lbl" data-my="ရေဖလား" data-en="Bowl"></span><span class="pips2" id="pips"></span><span class="num" id="hHose" hidden></span></span>
+    <span class="row" style="gap:5px"><span class="lbl" data-my="ရေပက်ပြီး" data-en="Splashed"></span><span class="num" id="hSplash"></span></span>
+  </div>
+  <div class="panel row hands" id="hHandsP"><span class="lbl" data-my="လက်ထဲမှာ" data-en="Carrying"></span><span id="hHands"></span></div>
+  <div class="panel row" id="hServeP" hidden>
+    <span class="row" style="gap:5px"><span class="lbl" data-my="ကျွေးပြီး" data-en="Served"></span><span class="num" id="hServe"></span></span>
+    <span class="row" style="gap:5px"><span class="lbl" data-my="ပန်းကန်သန့်" data-en="Clean bowls"></span><span class="num" id="hBowls"></span></span>
+  </div>
+</div>
+
+<div class="tools">
+  <div class="tbar">
+    <button class="tbtn" id="bPause" data-my="ခဏရပ်" data-en="Pause"></button>
+    <button class="tbtn" id="bHelp" data-my="လမ်းညွှန်" data-en="Guide"></button>
+    <button class="tbtn" id="bCard" aria-pressed="true" data-my="အလုပ်စဉ်" data-en="Steps"></button>
+    <button class="tbtn" id="bMap" aria-pressed="true" data-my="မြေပုံ" data-en="Map"></button>
+    <button class="tbtn" id="zoomB" aria-label="Zoom">🔍</button>
+    <button class="tbtn" id="bSound" aria-pressed="false" data-my="တေးသံ" data-en="Music"></button>
+    <button class="tbtn" id="bLang">EN</button>
+    <button class="tbtn" id="bFull" data-my="အပြည့်" data-en="Full"></button>
+  </div>
+  <canvas id="mini" width="110" height="80" aria-label="Village map"></canvas>
+  <div class="panel" id="card">
+    <div class="tabs">
+      <button class="tab on" data-tab="steps" data-my="အလုပ်စဉ်" data-en="Steps"></button>
+      <button class="tab" data-tab="menuP" data-my="ဟင်းလျာ" data-en="Menu"></button>
+      <button class="tab" data-tab="ql" data-my="ကူညီရန်" data-en="Quests"></button>
+      <button class="tab" data-tab="fun" data-my="ပျော်စရာ" data-en="Fun"></button>
+      <button class="tab" data-tab="evl" data-my="ပွဲစဉ်" data-en="Events"></button>
+    </div>
+    <ol id="steps"></ol><div id="menuP" class="slist" hidden></div><ul id="ql" hidden></ul><ul id="fun" hidden></ul><ul id="evl" hidden></ul>
+  </div>
+</div>
+
+<div class="panel" id="obj" aria-live="polite"><span class="ob-n" id="obN"></span><span id="obT"></span><span class="ob-a" id="obA" aria-hidden="true">➤</span></div>
+<div class="hint panel" id="hint"></div>
+<button class="act" id="act"></button>
+<div id="toast" class="panel" style="opacity:0"></div>
+
+<div class="overlay" id="modal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 class="d" id="mTitle"></h2>
+    <div id="mBody"></div>
+    <div class="btns" id="mBtns"></div>
+  </div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="dlg">
+    <svg class="lotus" width="64" height="34" viewBox="0 0 64 34" aria-hidden="true"><path d="M32 2C26 12 26 22 32 32 38 22 38 12 32 2Z" fill="#d9a52b" stroke="#7a1f2b" stroke-width="2"/><path d="M32 32C22 30 14 22 12 10 22 14 29 22 32 32ZM32 32C42 30 50 22 52 10 42 14 35 22 32 32Z" fill="#f2cf5b" stroke="#7a1f2b" stroke-width="2"/><path d="M4 32H60" stroke="#7a1f2b" stroke-width="3"/></svg>
+    <h1 class="d" style="text-align:center">သင်္ကြန် စတုဒိသာ</h1>
+    <div class="sub" style="text-align:center" data-my="ရွာ့ ရေသဘင်နဲ့ ကုသိုလ်ပွဲ" data-en="Thingyan Village · Water Festival Feast"></div>
+    <div class="chips"><span data-my="ဇာတ်ကောင် ၄ ယောက်" data-en="4 characters"></span><span data-my="ဆိုင် ၂၀ ကျော်" data-en="20+ shops"></span><span data-my="ကူညီရန် ၈ ခု" data-en="8 side quests"></span><span data-my="သင်္ကြန် ပွဲစဉ် ၁၂ ခု" data-en="12 Thingyan events"></span><span data-my="ပျော်စရာ ၈ ခု" data-en="8 fun extras"></span></div>
+    <p data-my="သင်္ကြန် ရေသဘင် ရောက်ပါပြီ! မဏ္ဍပ်တွေက ရေပက်၊ ကားတွေ လှည့်လည်၊ ပိတောက်ပန်းတွေ ပွင့်နေပြီ။ ဒီနှစ် ရွာမှာ စတုဒိသာ ကျွေးမယ်။ စတုဒိသာ ဆိုတာ အရပ်လေးမျက်နှာက လာသမျှ လူတိုင်းကို အခမဲ့ ကျွေးမွေးတဲ့ အလှူပါ။" data-en="It’s Thingyan, the water festival! Mandat stages are spraying water, trucks full of revellers roll through the village and the padauk trees are in bloom. This year the village is holding a satuditha: a free feast for everyone who comes, from every direction (Pali catu-disā)."></p>
+    <p data-my="အလှူခံ၊ ဈေးဝယ်၊ ချက်ပြုတ်ပြီး ဘုန်းကြီးတွေကို ဆွမ်းကပ်၊ ဧည့်သည်တွေကို ကျွေးပါ။ လမ်းမှာ ရွာသားတွေကို ကူညီပြီး ရေပက်ပါ။ ဘုန်းကြီး၊ သီလရှင် နဲ့ ဘုရားသွားတဲ့ သက်ကြီးတွေကိုတော့ ရေမပက်ရပါ။"
+       data-en="Collect donations, shop, cook, offer alms to the monks and feed the guests. Help villagers along the way and splash your friends, but never splash monks, nuns, or elders on their way to the pagoda."></p>
+    <p class="keys" data-my="ဖုန်း: မျက်နှာပြင်ကို ဖိဆွဲပြီး လမ်းလျှောက်ပါ၊ အဝိုင်းခလုတ်ကို နှိပ်ပါ။ ကွန်ပျူတာ: မြှားခလုတ် (သို့) WASD နဲ့ လျှောက်ပြီး Space နှိပ်ပါ။"
+       data-en="Phone: drag anywhere to walk, tap the round button to act. Computer: arrow keys or WASD to walk, Space to act."></p>
+    <p class="keys" id="best"></p>
+    <div class="btns"><button class="big" id="start" data-my="စတုဒိသာ စမယ်" data-en="Start the feast"></button><button class="big sec" id="lang2">English</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="choose" hidden>
+  <div class="dlg">
+    <h2 class="d" data-my="ဘယ်သူ့အဖြစ် ကစားမလဲ" data-en="Who will you play as?"></h2>
+    <p data-my="ရွာသား လေးယောက်မှာ ကိုယ်ပိုင် အားသာချက်နဲ့ အားနည်းချက် ရှိကြတယ်။ ရွာသားတွေကလည်း ဇာတ်ကောင် တစ်ယောက်ချင်းစီကို မတူအောင် ဆက်ဆံကြတယ်။" data-en="Each villager has their own strengths and weaknesses, and people in the village talk to each of them differently."></p>
+    <div class="chars" id="chars"></div>
+  </div>
+</div>
+
+<!-- Scripts are plain (non-module) files so the game also runs when opened straight from disk. Order matters. -->
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/people.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/feast.js"></script>
+<script src="js/shops.js"></script>
+<script src="js/festival.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
